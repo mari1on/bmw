@@ -1,0 +1,26 @@
+# Node / frontend
+node_modules/
+Frontend/node_modules/
+Frontend/dist/
+Frontend/build/
+coverage/
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+Frontend/.env
+Frontend/.env.*
+!Frontend/.env.example
+
+# Java / Spring Boot (Maven and Gradle)
+**/target/
+**/.gradle/
+**/build/
+
+# IDE / operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
