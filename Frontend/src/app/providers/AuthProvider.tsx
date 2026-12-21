@@ -11,7 +11,12 @@ import {
 import { authService } from '@/src/services/authService';
 import { isPreviewModeEnabled } from '@/src/services/api/gatewayConfig';
 import { registerAuthInterceptors } from '@/src/services/api/httpClient';
-import { UserRole, type AuthUser, type LoginCredentials } from '@/src/types/auth';
+import {
+  UserRole,
+  type AuthUser,
+  type LoginCredentials,
+  type RegisterCustomerPayload,
+} from '@/src/types/auth';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -20,6 +25,7 @@ interface AuthContextValue {
   isPreviewSession: boolean;
   isLoading: boolean;
   loginWithGateway: (credentials: LoginCredentials) => Promise<AuthUser>;
+  registerCustomer: (payload: RegisterCustomerPayload) => Promise<AuthUser>;
   enterPreviewSession: (role: UserRole) => void;
   logout: () => Promise<void>;
 }
@@ -79,6 +85,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const registerCustomer = useCallback(async (payload: RegisterCustomerPayload) => {
+    setIsLoading(true);
+    try {
+      const preview = isPreviewModeEnabled();
+      const response = await authService.register(payload);
+      accessTokenRef.current = preview ? null : response.accessToken;
+      setUser(response.user);
+      setIsPreviewSession(preview);
+      return response.user;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const enterPreviewSession = useCallback((role: UserRole) => {
     if (!isPreviewModeEnabled()) {
       throw new Error('Preview sessions are disabled outside development preview mode.');
@@ -106,10 +126,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isPreviewSession,
       isLoading,
       loginWithGateway,
+      registerCustomer,
       enterPreviewSession,
       logout,
     }),
-    [user, isPreviewSession, isLoading, loginWithGateway, enterPreviewSession, logout]
+    [
+      user,
+      isPreviewSession,
+      isLoading,
+      loginWithGateway,
+      registerCustomer,
+      enterPreviewSession,
+      logout,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

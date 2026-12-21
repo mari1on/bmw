@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -75,8 +75,7 @@ export function LoginPage() {
           Sign in to BMW Mobility
         </h1>
         <p className="text-sm text-muted-foreground">
-          Authenticate against the centralized API Gateway for customer reservations or fleet
-          administration.
+          Sign in to manage customer reservations, your virtual garage, or fleet administration.
         </p>
       </div>
 
@@ -111,9 +110,20 @@ export function LoginPage() {
         </FormField>
 
         <Button type="submit" className="w-full" disabled={isLoading}>
-          {isLoading ? 'Verifying with Gateway...' : 'Sign In via API Gateway'}
+          {isLoading ? 'Signing in...' : 'Sign In'}
         </Button>
       </form>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Don&apos;t have an account?{' '}
+        <Link
+          to="/register"
+          state={state}
+          className="font-medium text-[#6EA8FE] transition-colors hover:underline"
+        >
+          Create a customer account
+        </Link>
+      </p>
 
       {previewAvailable ? (
         <div className="space-y-3 border-t border-border pt-6">

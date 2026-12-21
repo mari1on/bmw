@@ -4,6 +4,7 @@ import { AdminLayout } from '@/src/layouts/AdminLayout';
 import { AuthLayout } from '@/src/layouts/AuthLayout';
 import { CustomerLayout } from '@/src/layouts/CustomerLayout';
 import { LoginPage } from '@/src/pages/auth/LoginPage';
+import { RegisterPage } from '@/src/pages/auth/RegisterPage';
 import { UnauthorizedPage } from '@/src/pages/auth/UnauthorizedPage';
 import { AdminDashboard } from '@/src/pages/back-office/AdminDashboard';
 import { EventManagementPage } from '@/src/pages/back-office/EventManagementPage';
@@ -60,6 +61,7 @@ export function AppRouter() {
         {/* Authentication */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
         </Route>
 

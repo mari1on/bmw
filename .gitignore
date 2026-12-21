@@ -24,3 +24,8 @@ Frontend/.env.*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local environment files
+.env
+.env.*
+!.env.example

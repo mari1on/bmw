@@ -1,4 +1,5 @@
 import {
+  BMW_SHOWROOM_CENTERS,
   PREVIEW_EVENTS,
   PREVIEW_MAINTENANCE,
   PREVIEW_MONTHLY_ORDERS,
@@ -8,7 +9,7 @@ import {
   PREVIEW_VEHICLES,
 } from '@/src/data/preview/bmwPreviewData';
 import type { PaginatedResponse } from '@/src/types/api';
-import type { UserRole } from '@/src/types/auth';
+import { UserRole, type RegisterCustomerPayload } from '@/src/types/auth';
 import {
   EventStatus,
   type BmwEvent,
@@ -71,6 +72,49 @@ function paginate<T>(items: T[], page = 1, pageSize = 10): PaginatedResponse<T> 
 }
 
 export const previewGateway = {
+  // 0. Authentication (Preview-only customer registration)
+  registerCustomer(payload: RegisterCustomerPayload): UserProfile {
+    const normalizedEmail = payload.email.trim().toLowerCase();
+    if (!payload.acceptTerms) {
+      throw new Error('You must accept the terms and conditions.');
+    }
+    const alreadyExists = usersState.some(
+      (u) => u.email.trim().toLowerCase() === normalizedEmail
+    );
+    if (alreadyExists) {
+      throw new Error('An account with this email address already exists.');
+    }
+
+    const now = new Date().toISOString();
+    const created: UserProfile = {
+      id: `usr-cust-${Date.now()}`,
+      firstName: payload.firstName.trim(),
+      lastName: payload.lastName.trim(),
+      email: normalizedEmail,
+      phone: '',
+      address: '',
+      city: '',
+      postalCode: '',
+      country: '',
+      driverLicenseNumber: '',
+      role: UserRole.CUSTOMER,
+      active: true,
+      preferences: {
+        preferredShowroom: BMW_SHOWROOM_CENTERS[0],
+        preferredPowertrain: 'All Powertrains',
+        receiveEventInvites: true,
+        receiveServiceAlerts: true,
+        language: 'English',
+      },
+      virtualGarage: [],
+      createdAt: now,
+      lastLoginAt: now,
+    };
+
+    usersState = [created, ...usersState];
+    return created;
+  },
+
   // 1. User Service
   listUsers(params: UserFilterParams = {}): PaginatedResponse<UserProfile> {
     let result = [...usersState];

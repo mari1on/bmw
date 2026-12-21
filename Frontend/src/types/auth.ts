@@ -19,6 +19,14 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterCustomerPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  acceptTerms: boolean;
+}
+
 export interface AuthTokenResponse {
   accessToken: string;
   expiresIn: number;
